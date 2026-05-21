@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MANTIS — Control de Caja & Sobre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-body: #050505;
+      --bg-surface: #0C0C0C;
+      --bg-card: rgba(255,255,255,0.025);
+      --bg-card-hover: rgba(255,255,255,0.045);
+      --bg-input: rgba(255,255,255,0.06);
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-orange: rgba(255,107,0,0.18);
+      --orange: #FF6B00;
+      --text-primary: #F0EDE8;
+      --text-secondary: #8A8A8A;
+      --text-muted: #555;
+      --font-display: 'DM Sans', sans-serif;
+      --font-mono: 'Source Code Pro', monospace;
+    }
+    [data-theme="light"] {
+      --bg-body: #F4F2ED;
+      --bg-surface: #FFFFFF;
+      --bg-card: rgba(0,0,0,0.028);
+      --bg-card-hover: rgba(0,0,0,0.055);
+      --bg-input: rgba(0,0,0,0.05);
+      --border-subtle: rgba(0,0,0,0.07);
+      --border-orange: rgba(255,107,0,0.14);
+      --text-primary: #1A1A1A;
+      --text-secondary: #666;
+      --text-muted: #999;
+    }
+    body {
+      font-family: var(--font-display);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      top: -180px; right: -80px;
+      width: 550px; height: 550px;
+      background: radial-gradient(circle, rgba(255,107,0,0.055), transparent 70%);
+    }
+    body::after {
+      bottom: 10%; left: -120px;
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(79,195,247,0.03), transparent 70%);
+    }
+    #root { position: relative; z-index: 1; }
+    .mantis-glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+    .mantis-row { transition: background 0.15s ease; }
+    .mantis-row:hover { background: var(--bg-card-hover) !important; }
+    @keyframes mantis-fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .mantis-fade {
+      animation: mantis-fadeIn 0.55s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes mantis-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.06); opacity: 0.7; }
+    }
+    @keyframes mantis-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,107,0,0.25); border-radius: 3px; }
+    @media (max-width: 640px) { .mantis-glass { border-radius: 12px; } }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Configuración
+  // ═══════════════════════════════════════════════════════
+  const MANTIS_CONFIG = {
+    defaultSpreadsheetId: '1gt9lHgBIdPWiiqf0oFKIq3a_M9mKN5RF7ZJnOWeJm-w',
+    defaultSheetName: 'HOJA_DATOS',
+  };
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Helpers de formato
+  // ═══════════════════════════════════════════════════════
+  function eurFormat(n) {
+    return Number(n).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+  }
+  function pctFormat(a, b) {
+    return b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Procesado de datos
+  // ═══════════════════════════════════════════════════════
+  function processSheetData(rows) {
+    const headers = rows[0];
+    const idx = {
+      fecha:    headers.indexOf('Fecha'),
+      venta:    headers.indexOf('VENTA TOTAL SQUARE'),
+      fondo:    headers.indexOf('FONDO DE CAJA'),
+      efectivo: headers.indexOf('VENTA EFECTIVO'),
+      propinas: headers.indexOf('PROPINAS SQUARE'),
+      salidas:  headers.indexOf('SALIDAS EFECTIVO'),
+      pagos:    headers.indexOf('PAGOS EFECTIVO'),
+      invit:    headers.indexOf('INVITACIONES'),
+      obs:      headers.indexOf('Observaciones'),
+    };
+    const dias = [];
+    const meses = {};
+
+    for (let r = 1; r < rows.length; r++) {
+      const fila = rows[r];
+      const fechaRaw = fila[idx.fecha];
+      let fecha;
+      if (typeof fechaRaw === 'string' && fechaRaw.match(/^\d{1,2}\/\d{2}\/\d{4}/)) {
+        const [datePart] = fechaRaw.split(' ');
+        const [d, m, y] = datePart.split('/');
+        fecha = new Date(y, m - 1, d);
+      } else {
+        fecha = new Date(fechaRaw);
+      }
+      if (isNaN(fecha.getTime())) continue;
+
+      const parseNum = v => {
+        if (v === '' || v === null || v === undefined) return 0;
+        if (typeof v === 'number') return v;
+        return parseFloat(String(v).replace(/[€$\s]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
+      };
+      const venta    = parseNum(fila[idx.venta]);
+      const fondo    = parseNum(fila[idx.fondo]);
+      const efectivo = parseNum(fila[idx.efectivo]);
+      const propinas = parseNum(fila[idx.propinas]);
+      const salidas  = parseNum(fila[idx.salidas]);
+      const pagos    = parseNum(fila[idx.pagos]);
+      const invit    = parseNum(fila[idx.invit]);
+
+      const ajusteFondo  = fondo - 300;
+      const netoEfectivo = efectivo - ajusteFondo - propinas - salidas;
+      const netoSobre    = invit - pagos;
+
+      const clave     = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+      const nombreMes = fecha.toLocaleString('es-ES', { month: 'long', year: 'numeric' }).toUpperCase();
+
+      dias.push({ fecha, clave, nombreMes, venta, fondo, efectivo, propinas, salidas, pagos, invit, ajusteFondo, netoEfectivo, netoSobre, obs: fila[idx.obs] || '' });
+
+      if (!meses[clave]) {
+        meses[clave] = { nombre: nombreMes, venta: 0, fondo: 0, efectivo: 0, propinas: 0, salidas: 0, ajusteFondo: 0, pagos: 0, invit: 0, netoEfectivo: 0, netoSobre: 0, dias: 0 };
+      }
+      const m = meses[clave];
+      m.venta        += venta;
+      m.fondo        += fondo;
+      m.efectivo     += efectivo;
+      m.propinas     += propinas;
+      m.salidas      += salidas;
+      m.ajusteFondo  += ajusteFondo;
+      m.pagos        += pagos;
+      m.invit        += invit;
+      m.netoEfectivo += netoEfectivo;
+      m.netoSobre    += netoSobre;
+      m.dias++;
+    }
+
+    // Calcular acumulado global
+    const acumulado = Object.values(meses).reduce((acc, m) => {
+      acc.venta        += m.venta;
+      acc.efectivo     += m.efectivo;
+      acc.propinas     += m.propinas;
+      acc.salidas      += m.salidas;
+      acc.ajusteFondo  += m.ajusteFondo;
+      acc.pagos        += m.pagos;
+      acc.invit        += m.invit;
+      acc.netoEfectivo += m.netoEfectivo;
+      acc.netoSobre    += m.netoSobre;
+      acc.dias         += m.dias;
+      return acc;
+    }, { venta: 0, efectivo: 0, propinas: 0, salidas: 0, ajusteFondo: 0, pagos: 0, invit: 0, netoEfectivo: 0, netoSobre: 0, dias: 0 });
+
+    acumulado.netoTotal  = acumulado.netoEfectivo + acumulado.netoSobre;
+    acumulado.ventaReal  = acumulado.venta + acumulado.invit;
+    acumulado.meses      = Object.keys(meses).length;
+
+    // Saldo sobre acumulativo: cada mes arrastra el saldo del anterior
+    const clavesMeses = Object.keys(meses).sort();
+    let saldoArrastre = 0;
+    clavesMeses.forEach(clave => {
+      meses[clave].saldoSobreAnterior = saldoArrastre;
+      meses[clave].saldoSobreAcumulado = saldoArrastre + meses[clave].netoSobre;
+      saldoArrastre = meses[clave].saldoSobreAcumulado;
+    });
+
+    return { dias, meses, acumulado };
+  }
+
+  async function fetchMantisData(apiKey, spreadsheetId, sheetName) {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(sheetName)}?key=${apiKey}`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Error ${res.status} al conectar con Google Sheets`);
+    }
+    const data = await res.json();
+    if (!data.values || data.values.length < 2) throw new Error('No se encontraron datos en la hoja');
+    return processSheetData(data.values);
+  }
+
+  function generateMockData() {
+    const meses = {
+      '2026-04': { nombre: 'ABRIL DE 2026', venta: 44056.86, efectivo: 5927.72, propinas: 892.07, salidas: 1270.00, ajusteFondo: -1516.58, pagos: 380.00, invit: 1310.00, netoEfectivo: 5282.23, netoSobre: 930.00, fondo: 6583.42, dias: 27 },
+      '2026-05': { nombre: 'MAYO DE 2026',  venta: 23356.40, efectivo: 3700.70, propinas: 398.52, salidas: 1820.00, ajusteFondo: -15.00,    pagos: 2027.00, invit: 780.00,  netoEfectivo: 1497.18, netoSobre: -1247.00, fondo: 4485.00, dias: 15 },
+    };
+    const dias = [];
+    let seed = 42;
+    const rand = () => { seed = (seed * 16807 + 1) % 2147483647; return (seed & 0x7fffffff) / 2147483647; };
+    Object.entries(meses).forEach(([clave, m]) => {
+      const [year, month] = clave.split('-').map(Number);
+      for (let d = 1; d <= m.dias; d++) {
+        const fecha = new Date(year, month - 1, d);
+        const v = 0.4 + rand() * 1.2;
+        const venta    = Math.round(m.venta / m.dias * v * 100) / 100;
+        const efectivo = Math.round(m.efectivo / m.dias * (0.5 + rand()) * 100) / 100;
+        const propinas = Math.round(m.propinas / m.dias * (0.3 + rand() * 1.4) * 100) / 100;
+        const fondo    = Math.round((275 + rand() * 50) * 100) / 100;
+        const ajuste   = Math.round((fondo - 300) * 100) / 100;
+        const salidas  = d % 5 === 0 ? Math.round(m.salidas / Math.ceil(m.dias / 5) * 100) / 100 : 0;
+        const pagos    = d % 7 === 0 ? Math.round(m.pagos / Math.ceil(m.dias / 7) * 100) / 100 : 0;
+        const invit    = d % 4 === 0 ? Math.round(m.invit / Math.ceil(m.dias / 4) * 100) / 100 : 0;
+        const netoEf   = Math.round((efectivo - ajuste - propinas - salidas) * 100) / 100;
+        const netoSob  = Math.round((invit - pagos) * 100) / 100;
+        dias.push({ fecha, clave, nombreMes: m.nombre, venta, efectivo, propinas, fondo, salidas, pagos, invit, ajusteFondo: ajuste, netoEfectivo: netoEf, netoSobre: netoSob, obs: d === 7 ? 'EXCEDENTE CAJA' : d === 14 ? 'LIMPIEZA' : '' });
+      }
+    });
+    const acumulado = {
+      venta:        44056.86 + 23356.40,
+      efectivo:     5927.72  + 3700.70,
+      propinas:     892.07   + 398.52,
+      salidas:      1270.00  + 1820.00,
+      ajusteFondo:  -1516.58 + -15.00,
+      pagos:        380.00   + 2027.00,
+      invit:        1310.00  + 780.00,
+      netoEfectivo: 5282.23  + 1497.18,
+      netoSobre:    930.00   + -1247.00,
+      dias:         27 + 15,
+      meses:        2,
+    };
+    acumulado.netoTotal = acumulado.netoEfectivo + acumulado.netoSobre;
+    acumulado.ventaReal = acumulado.venta + acumulado.invit;
+    return { dias, meses, acumulado };
+  }
+
+  function useMantisData() {
+    const [data, setData]               = React.useState(null);
+    const [loading, setLoading]         = React.useState(false);
+    const [error, setError]             = React.useState(null);
+    const [isLive, setIsLive]           = React.useState(false);
+    const [lastRefresh, setLastRefresh] = React.useState(null);
+
+    const loadDemo = React.useCallback(() => {
+      setData(generateMockData());
+      setIsLive(false);
+      setError(null);
+    }, []);
+
+    const loadLive = React.useCallback(async (apiKey, spreadsheetId, sheetName) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await fetchMantisData(apiKey, spreadsheetId, sheetName);
+        setData(result);
+        setIsLive(true);
+        setLastRefresh(new Date());
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }, []);
+
+    React.useEffect(() => {
+      const saved  = localStorage.getItem('mantis_api_key');
+      const ssId   = localStorage.getItem('mantis_ss_id')  || MANTIS_CONFIG.defaultSpreadsheetId;
+      const sheet  = localStorage.getItem('mantis_sheet')  || MANTIS_CONFIG.defaultSheetName;
+      if (saved) loadLive(saved, ssId, sheet);
+      else loadDemo();
+    }, []);
+
+    return { data, loading, error, isLive, lastRefresh, loadDemo, loadLive };
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Componentes UI
+  // ═══════════════════════════════════════════════════════
+
+  function AnimatedNum({ value, format = 'eur', color }) {
+    const [display, setDisplay] = React.useState(value);
+    const prev = React.useRef(value);
+    React.useEffect(() => {
+      const from = prev.current, to = value, dur = 650, t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - t0) / dur, 1);
+        const e = 1 - Math.pow(1 - p, 3);
+        setDisplay(from + (to - from) * e);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      prev.current = value;
+    }, [value]);
+    const text = format === 'eur' ? eurFormat(display)
+               : format === 'pct' ? display.toFixed(1) + '%'
+               : Math.round(display).toString();
+    return <span style={{ color, fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{text}</span>;
+  }
+
+  function KPICard({ label, value, color, format, delay = 0, subtitle }) {
+    return (
+      <div className="mantis-fade" style={{
+        animationDelay: `${delay}ms`,
+        background: `linear-gradient(145deg, ${color}12, ${color}05)`,
+        border: `1px solid ${color}1A`,
+        borderRadius: 16, padding: '22px 24px',
+        flex: '1 1 170px', minWidth: 155,
+        position: 'relative', overflow: 'hidden',
+      }}>
+        <div style={{ position: 'absolute', top: -30, right: -30, width: 90, height: 90, borderRadius: '50%', background: `${color}0A`, filter: 'blur(24px)' }} />
+        <div style={{ fontSize: 10, color: 'var(--text-secondary)', letterSpacing: 2.5, marginBottom: 12, fontWeight: 600, textTransform: 'uppercase' }}>{label}</div>
+        <div style={{ fontSize: 26, lineHeight: 1 }}>
+          <AnimatedNum value={value} format={format} color={color} />
+        </div>
+        {subtitle && <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 6, letterSpacing: 1 }}>{subtitle}</div>}
+      </div>
+    );
+  }
+
+  function KPISection({ mes }) {
+    if (!mes) return null;
+    const pctEf = mes.venta > 0 ? (mes.efectivo / mes.venta * 100) : 0;
+    return (
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <KPICard label="Venta Total"    value={mes.venta}         color="#FFFFFF"  format="eur" delay={0} />
+        <KPICard label="Neto Efectivo"  value={mes.netoEfectivo}  color={mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={60} />
+        <KPICard label="% Efectivo"     value={pctEf}             color="#4FC3F7"  format="pct" delay={120} />
+        <KPICard label="Invitaciones"   value={mes.invit}         color="#FFB347"  format="eur" delay={180} />
+        <KPICard label="Saldo Sobre"    value={mes.saldoSobreAcumulado ?? mes.netoSobre}     color={(mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={240} />
+      </div>
+    );
+  }
+
+  // ── BLOQUE ACUMULADO GLOBAL
+  function AcumuladoSection({ acumulado }) {
+    if (!acumulado) return null;
+    const pctEf = acumulado.venta > 0 ? (acumulado.efectivo / acumulado.venta * 100) : 0;
+    return (
+      <div className="mantis-fade" style={{ animationDelay: '100ms' }}>
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+          <div style={{ width: 3, height: 18, background: '#4FC3F7', borderRadius: 2 }} />
+          <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: '#4FC3F7' }}>ACUMULADO GLOBAL</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>· {acumulado.meses} meses · {acumulado.dias} días totales</span>
+        </div>
+
+        {/* KPI cards acumulado */}
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 16 }}>
+          <KPICard label="Venta Total Acumulada" value={acumulado.venta}        color="#4FC3F7" format="eur" delay={0}   subtitle={`Venta real: ${eurFormat(acumulado.ventaReal)}`} />
+          <KPICard label="Neto Efectivo Total"   value={acumulado.netoEfectivo} color={acumulado.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={60} />
+          <KPICard label="Saldo Sobre Total"     value={acumulado.netoSobre}    color={acumulado.netoSobre >= 0 ? '#00C896' : '#FF3B3B'}    format="eur" delay={120} />
+          <KPICard label="Resultado Global"      value={acumulado.netoTotal}    color={acumulado.netoTotal >= 0 ? '#00C896' : '#FF3B3B'}    format="eur" delay={180} subtitle="Neto Ef. + Sobre" />
+          <KPICard label="% Efectivo Global"     value={pctEf}                  color="#FFB347" format="pct" delay={240} />
+        </div>
+
+        {/* Desglose compacto */}
+        <div className="mantis-glass" style={{ overflow: 'hidden' }}>
+          <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, rgba(79,195,247,0.06), transparent)' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, color: '#4FC3F7' }}>DESGLOSE ACUMULADO</span>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+            {[
+              { label: 'Venta Real Total (TPV + Invit.)', value: eurFormat(acumulado.ventaReal),      color: '#FFB347' },
+              { label: 'Venta Total Square',              value: eurFormat(acumulado.venta),          color: 'var(--text-primary)' },
+              { label: 'Venta en Efectivo',               value: eurFormat(acumulado.efectivo),       color: 'var(--text-primary)' },
+              { label: 'Ajuste Fondo Caja',               value: eurFormat(acumulado.ajusteFondo),    color: '#FF3B3B' },
+              { label: 'Propinas TPV',                    value: eurFormat(acumulado.propinas),       color: '#FF3B3B' },
+              { label: 'Salidas Efectivo',                value: eurFormat(acumulado.salidas),        color: '#FF3B3B' },
+              { label: 'Neto Efectivo Acumulado',         value: eurFormat(acumulado.netoEfectivo),   color: acumulado.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' },
+              { label: 'Invitaciones Acumuladas',         value: eurFormat(acumulado.invit),          color: '#00C896' },
+              { label: 'Pagos Sobre Acumulados',          value: eurFormat(acumulado.pagos),          color: '#FF3B3B' },
+              { label: 'Saldo Sobre Acumulado',           value: eurFormat(acumulado.netoSobre),      color: acumulado.netoSobre >= 0 ? '#00C896' : '#FF3B3B' },
+            ].map((row, i) => (
+              <div key={i} className="mantis-row" style={{
+                padding: '13px 24px',
+                borderBottom: '1px solid var(--border-subtle)',
+                borderRight: '1px solid var(--border-subtle)',
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              }}>
+                <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>{row.label}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: row.color }}>{row.value}</span>
+              </div>
+            ))}
+          </div>
+          {/* Total global */}
+          <div style={{
+            padding: '18px 24px',
+            background: 'rgba(79,195,247,0.05)',
+            borderTop: '1px solid rgba(79,195,247,0.15)',
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+          }}>
+            <div>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.5 }}>RESULTADO GLOBAL TOTAL</span>
+              <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 8 }}>(Neto Ef. + Sobre acumulado)</span>
+            </div>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 26, fontWeight: 700, color: acumulado.netoTotal >= 0 ? '#00C896' : '#FF3B3B' }}>
+              {eurFormat(acumulado.netoTotal)}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  function FinancePanel({ title, icon, subtitle, accent, rows, totalLabel, totalValue, totalColor, delay = 0 }) {
+    return (
+      <div className="mantis-glass mantis-fade" style={{ flex: '1 1 340px', minWidth: 300, overflow: 'hidden', animationDelay: `${delay}ms` }}>
+        <div style={{ padding: '18px 24px', background: `linear-gradient(135deg, ${accent}14, transparent)`, borderBottom: `1px solid ${accent}20`, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 36, height: 36, borderRadius: 10, background: `${accent}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{icon}</div>
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: 2 }}>{title}</div>
+            <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>{subtitle}</div>
+          </div>
+        </div>
+        <div style={{ padding: '4px 0' }}>
+          {rows.map((row, i) => (
+            <div key={i} className="mantis-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 24px', borderBottom: i < rows.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
+              <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>{row.label}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 600, color: row.color }}>{row.value}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ padding: '18px 24px', background: `${accent}08`, borderTop: `1px solid ${accent}18`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase' }}>{totalLabel}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 700, color: totalColor }}>{totalValue}</span>
+        </div>
+      </div>
+    );
+  }
+
+  function EfectivoPanel({ mes }) {
+    if (!mes) return null;
+    const ventaReal = mes.venta + mes.invit;
+    return (
+      <FinancePanel
+        title="BOLSILLO EFECTIVO" icon="💰" subtitle={mes.nombre} accent="#FF6B00" delay={200}
+        rows={[
+          { label: 'Venta Real Total (TPV + Invit.)', value: eurFormat(ventaReal),        color: '#FFB347' },
+          { label: 'Venta Total Square',              value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
+          { label: 'Venta en Efectivo',               value: eurFormat(mes.efectivo),     color: 'var(--text-primary)' },
+          { label: '% sobre Venta Total',             value: pctFormat(mes.efectivo, mes.venta), color: '#4FC3F7' },
+          { label: 'Ajuste Fondo Caja',               value: eurFormat(mes.ajusteFondo),  color: '#FF3B3B' },
+          { label: 'Propinas TPV',                    value: eurFormat(mes.propinas),     color: '#FF3B3B' },
+          { label: 'Salidas Efectivo',                value: eurFormat(mes.salidas),      color: '#FF3B3B' },
+        ]}
+        totalLabel="Efectivo Neto" totalValue={eurFormat(mes.netoEfectivo)}
+        totalColor={mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B'}
+      />
+    );
+  }
+
+  function SobrePanel({ mes }) {
+    if (!mes) return null;
+    return (
+      <FinancePanel
+        title="SOBRE" icon="✉️" subtitle={mes.nombre} accent="#4FC3F7" delay={300}
+        rows={[
+          { label: 'Invitaciones', value: eurFormat(mes.invit), color: '#00C896' },
+          { label: 'Pagos Sobre',  value: eurFormat(mes.pagos), color: '#FF3B3B' },
+        ]}
+        totalLabel="Saldo Sobre" totalValue={eurFormat(mes.saldoSobreAcumulado ?? mes.netoSobre)}
+        totalColor={(mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B'}
+      />
+    );
+  }
+
+  function MonthlySummary({ mes }) {
+    if (!mes) return null;
+    const ticketMedio = mes.dias > 0 ? mes.venta / mes.dias : 0;
+    const netoTotal   = mes.netoEfectivo + mes.netoSobre;
+    const ventaReal   = mes.venta + mes.invit;
+    const cells = [
+      { label: 'Venta Total Square',    value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
+      { label: 'Ticket Medio / Día',    value: eurFormat(ticketMedio),      color: '#4FC3F7' },
+      { label: 'Venta Real (+ Invit.)', value: eurFormat(ventaReal),        color: '#FFB347' },
+      { label: 'Días Registrados',      value: mes.dias + ' días',          color: 'var(--text-primary)' },
+      { label: 'Neto Efectivo',         value: eurFormat(mes.netoEfectivo), color: mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' },
+      { label: 'Saldo Sobre',           value: eurFormat(mes.saldoSobreAcumulado ?? mes.netoSobre),    color: (mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' },
+    ];
+    return (
+      <div className="mantis-glass mantis-fade" style={{ overflow: 'hidden', animationDelay: '350ms' }}>
+        <div style={{ padding: '14px 24px', background: 'linear-gradient(135deg, rgba(255,179,71,0.10), transparent)', borderBottom: '1px solid rgba(255,179,71,0.12)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: '#FFB347' }}>RESUMEN {mes.nombre}</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>· {mes.dias} días</span>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+          {cells.map((c, i) => (
+            <div key={i} style={{ padding: '16px 24px', borderBottom: i < 4 ? '1px solid var(--border-subtle)' : 'none', borderRight: i % 2 === 0 ? '1px solid var(--border-subtle)' : 'none' }}>
+              <div style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 1.5, marginBottom: 6, fontWeight: 600 }}>{c.label}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 17, fontWeight: 600, color: c.color }}>{c.value}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ padding: '18px 24px', background: 'rgba(255,107,0,0.06)', borderTop: '1px solid var(--border-orange)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.5 }}>RESULTADO TOTAL MES</span>
+            <span style={{ fontSize: 10, color: 'var(--text-muted)', marginLeft: 8 }}>(Neto Ef. + Sobre)</span>
+          </div>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 24, fontWeight: 700, color: netoTotal >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(netoTotal)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Tablas
+  // ═══════════════════════════════════════════════════════
+  const tdBase = { padding: '10px 12px', fontSize: 11, fontFamily: 'var(--font-mono)', textAlign: 'right', whiteSpace: 'nowrap' };
+
+  function HistoricalTable({ meses, claves, mesActivo, onMesChange }) {
+    const headers = [
+      { label: 'Mes', align: 'left' }, { label: 'Venta Total' }, { label: 'Venta Efectivo' },
+      { label: '% Efect.' }, { label: 'Propinas' }, { label: 'Salidas' },
+      { label: 'Neto Efectivo' }, { label: 'Invitaciones' }, { label: 'Pagos Sobre' },
+      { label: 'Saldo Sobre' }, { label: 'Días' },
+    ];
+    return (
+      <div className="mantis-glass mantis-fade" style={{ overflow: 'hidden', animationDelay: '450ms' }}>
+        <div style={{ padding: '14px 24px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: 'var(--orange)' }}>RESUMEN POR MES</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>· Histórico Completo</span>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 960 }}>
+            <thead>
+              <tr>
+                {headers.map((h, i) => (
+                  <th key={i} style={{ padding: '12px 12px', fontSize: 9, letterSpacing: 1.8, color: 'var(--orange)', fontWeight: 600, textAlign: h.align || 'right', borderBottom: '1px solid var(--border-subtle)', whiteSpace: 'nowrap' }}>{h.label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {claves.map((clave) => {
+                const m = meses[clave];
+                const active = clave === mesActivo;
+                return (
+                  <tr key={clave} onClick={() => onMesChange(clave)} className="mantis-row" style={{ cursor: 'pointer', background: active ? 'rgba(255,107,0,0.07)' : 'transparent', borderLeft: active ? '3px solid var(--orange)' : '3px solid transparent' }}>
+                    <td style={{ ...tdBase, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: active ? 700 : 500, color: active ? '#FFB347' : 'var(--text-primary)' }}>{active && '▸ '}{m.nombre}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-primary)' }}>{eurFormat(m.venta)}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-primary)' }}>{eurFormat(m.efectivo)}</td>
+                    <td style={{ ...tdBase, color: '#4FC3F7' }}>{pctFormat(m.efectivo, m.venta)}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.propinas)}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.salidas)}</td>
+                    <td style={{ ...tdBase, fontWeight: 600, color: m.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivo)}</td>
+                    <td style={{ ...tdBase, color: '#FFB347' }}>{eurFormat(m.invit)}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.pagos)}</td>
+                    <td style={{ ...tdBase, fontWeight: 600, color: (m.saldoSobreAcumulado ?? m.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.saldoSobreAcumulado ?? m.netoSobre)}</td>
+                    <td style={{ ...tdBase, color: 'var(--text-muted)' }}>{m.dias}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  function DailyDetail({ dias, meses, claves }) {
+    const [expanded, setExpanded] = React.useState(() => {
+      const last = claves[claves.length - 1];
+      return last ? { [last]: true } : {};
+    });
+    const toggle = (k) => setExpanded(prev => ({ ...prev, [k]: !prev[k] }));
+    const dailyHeaders = ['Fecha', 'Venta Total', 'Venta Efect.', '% Efect.', 'Propinas', 'Salidas', 'Neto Efectivo', 'Invitaciones', 'Pagos Sobre', 'Saldo Sobre', 'Obs.'];
+
+    return (
+      <div className="mantis-fade" style={{ animationDelay: '550ms' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+          <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: 'var(--orange)' }}>DETALLE DIARIO</span>
+        </div>
+        {claves.map(clave => {
+          const m = meses[clave];
+          const diasMes = dias.filter(d => d.clave === clave).sort((a, b) => a.fecha - b.fecha);
+          const isOpen = !!expanded[clave];
+          const total = m.netoEfectivo + m.netoSobre;
+          return (
+            <div key={clave} className="mantis-glass" style={{ marginBottom: 10, overflow: 'hidden' }}>
+              <div onClick={() => toggle(clave)} style={{ padding: '14px 24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: isOpen ? 'rgba(255,107,0,0.05)' : 'transparent', transition: 'background 0.2s', borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ display: 'inline-block', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.25s', fontSize: 11, color: 'var(--orange)' }}>▶</span>
+                  <span style={{ fontWeight: 700, fontSize: 13, letterSpacing: 1 }}>{m.nombre}</span>
+                  <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-card)', color: 'var(--text-muted)' }}>{m.dias} días</span>
+                </div>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: total >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(total)}</span>
+              </div>
+              {isOpen && (
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 960 }}>
+                    <thead>
+                      <tr>
+                        {dailyHeaders.map((h, i) => (
+                          <th key={i} style={{ padding: '10px 10px', fontSize: 9, letterSpacing: 1.2, color: 'var(--text-muted)', fontWeight: 600, textAlign: i === 0 || i === dailyHeaders.length - 1 ? 'left' : 'right', borderBottom: '1px solid var(--border-subtle)', whiteSpace: 'nowrap' }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {diasMes.map((d, idx) => (
+                        <tr key={idx} className="mantis-row">
+                          <td style={{ ...tdBase, textAlign: 'left', color: 'var(--text-secondary)', fontFamily: 'var(--font-display)' }}>{d.fecha.toLocaleDateString('es-ES')}</td>
+                          <td style={tdBase}>{eurFormat(d.venta)}</td>
+                          <td style={tdBase}>{eurFormat(d.efectivo)}</td>
+                          <td style={{ ...tdBase, color: '#4FC3F7' }}>{pctFormat(d.efectivo, d.venta)}</td>
+                          <td style={{ ...tdBase, color: 'var(--text-muted)' }}>{eurFormat(d.propinas)}</td>
+                          <td style={{ ...tdBase, color: 'var(--text-muted)' }}>{eurFormat(d.salidas)}</td>
+                          <td style={{ ...tdBase, fontWeight: 600, color: d.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(d.netoEfectivo)}</td>
+                          <td style={{ ...tdBase, color: '#FFB347' }}>{eurFormat(d.invit)}</td>
+                          <td style={{ ...tdBase, color: 'var(--text-muted)' }}>{eurFormat(d.pagos)}</td>
+                          <td style={{ ...tdBase, fontWeight: 600, color: d.netoSobre >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(d.netoSobre)}</td>
+                          <td style={{ ...tdBase, textAlign: 'left', fontFamily: 'var(--font-display)', fontSize: 10, color: 'var(--text-muted)', maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.obs}</td>
+                        </tr>
+                      ))}
+                      <tr style={{ background: 'rgba(255,107,0,0.06)', borderTop: '2px solid var(--border-orange)' }}>
+                        <td style={{ ...tdBase, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--orange)', fontSize: 11 }}>TOTAL {m.nombre}</td>
+                        <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.venta)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.efectivo)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700, color: '#4FC3F7' }}>{pctFormat(m.efectivo, m.venta)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.propinas)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.salidas)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700, color: m.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivo)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700, color: '#FFB347' }}>{eurFormat(m.invit)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.pagos)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700, color: (m.saldoSobreAcumulado ?? m.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.saldoSobreAcumulado ?? m.netoSobre)}</td>
+                        <td style={{ ...tdBase, textAlign: 'left', fontWeight: 700, color: 'var(--text-muted)' }}>{m.dias}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Modal de Configuración Google Sheets
+  // ═══════════════════════════════════════════════════════
+  function SettingsModal({ open, onClose }) {
+    const [apiKey,    setApiKey]    = React.useState(localStorage.getItem('mantis_api_key') || '');
+    const [ssId,      setSsId]      = React.useState(localStorage.getItem('mantis_ss_id')   || MANTIS_CONFIG.defaultSpreadsheetId);
+    const [sheetName, setSheetName] = React.useState(localStorage.getItem('mantis_sheet')   || MANTIS_CONFIG.defaultSheetName);
+    const [testing,   setTesting]   = React.useState(false);
+    const [testResult, setTestResult] = React.useState(null);
+    if (!open) return null;
+
+    const inputStyle = { width: '100%', padding: '10px 14px', background: 'var(--bg-input)', border: '1px solid var(--border-subtle)', borderRadius: 10, color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 12, outline: 'none' };
+
+    const handleTest = async () => {
+      setTesting(true); setTestResult(null);
+      try {
+        await fetchMantisData(apiKey, ssId, sheetName);
+        setTestResult({ ok: true, msg: 'Conexión exitosa — datos recibidos ✓' });
+      } catch (err) {
+        setTestResult({ ok: false, msg: err.message });
+      }
+      setTesting(false);
+    };
+
+    return (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(10px)' }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+        <div className="mantis-glass" style={{ width: 520, maxWidth: '92vw', padding: 32 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 700, letterSpacing: 1 }}>Conexión Google Sheets</h2>
+              <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4, letterSpacing: 1 }}>La hoja debe estar en modo "cualquiera puede ver"</p>
+            </div>
+            <button onClick={() => onClose()} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 22, cursor: 'pointer', lineHeight: 1 }}>×</button>
+          </div>
+
+          {/* Instrucciones */}
+          <div style={{ padding: '12px 16px', borderRadius: 10, background: 'rgba(79,195,247,0.05)', border: '1px solid rgba(79,195,247,0.1)', marginBottom: 20, fontSize: 10, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+            <strong style={{ color: '#4FC3F7' }}>Cómo obtener la API Key:</strong><br/>
+            1. Google Cloud Console → Nuevo proyecto<br/>
+            2. APIs & Services → Enable APIs → Google Sheets API<br/>
+            3. Credentials → Create credentials → API Key<br/>
+            4. Restricción HTTP referrer: tu dominio (ej. <code style={{ color: '#FFB347' }}>mantis.tudominio.com</code>)
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 10, color: 'var(--text-secondary)', letterSpacing: 1.5, display: 'block', marginBottom: 6, fontWeight: 600 }}>API KEY DE GOOGLE</label>
+            <input value={apiKey} onChange={e => setApiKey(e.target.value)} style={inputStyle} placeholder="AIzaSy..." />
+          </div>
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 10, color: 'var(--text-secondary)', letterSpacing: 1.5, display: 'block', marginBottom: 6, fontWeight: 600 }}>SPREADSHEET ID</label>
+            <input value={ssId} onChange={e => setSsId(e.target.value)} style={inputStyle} />
+            <div style={{ fontSize: 9, color: 'var(--text-muted)', marginTop: 4 }}>Lo encuentras en la URL de tu Google Sheet</div>
+          </div>
+          <div style={{ marginBottom: 24 }}>
+            <label style={{ fontSize: 10, color: 'var(--text-secondary)', letterSpacing: 1.5, display: 'block', marginBottom: 6, fontWeight: 600 }}>NOMBRE DE LA HOJA</label>
+            <input value={sheetName} onChange={e => setSheetName(e.target.value)} style={inputStyle} />
+          </div>
+
+          {testResult && (
+            <div style={{ padding: '10px 14px', borderRadius: 10, marginBottom: 16, background: testResult.ok ? 'rgba(0,200,150,0.08)' : 'rgba(255,59,59,0.08)', border: `1px solid ${testResult.ok ? 'rgba(0,200,150,0.2)' : 'rgba(255,59,59,0.2)'}`, color: testResult.ok ? '#00C896' : '#FF3B3B', fontSize: 12 }}>
+              {testResult.msg}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button onClick={handleTest} disabled={testing || !apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
+              {testing ? 'Probando…' : 'Probar Conexión'}
+            </button>
+            <button onClick={() => { localStorage.setItem('mantis_api_key', apiKey); localStorage.setItem('mantis_ss_id', ssId); localStorage.setItem('mantis_sheet', sheetName); onClose('refresh'); }} disabled={!apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: '#FF6B00', border: 'none', color: '#000', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
+              Guardar y Conectar
+            </button>
+          </div>
+          <button onClick={() => { localStorage.removeItem('mantis_api_key'); localStorage.removeItem('mantis_ss_id'); localStorage.removeItem('mantis_sheet'); onClose('demo'); }} style={{ width: '100%', marginTop: 14, padding: '8px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>
+            Desconectar — usar datos de demostración
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Header
+  // ═══════════════════════════════════════════════════════
+  function MantisHeader({ mesActivo, meses, claves, onMesChange, isLive, lastRefresh, onRefresh, onSettingsOpen, loading, theme, onThemeToggle }) {
+    const btnStyle = { padding: '8px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'border-color 0.2s' };
+    return (
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 20px', marginBottom: 24, borderBottom: '1px solid var(--border-subtle)', flexWrap: 'wrap', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, #FF6B00, #FF8F3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 20, color: '#000', flexShrink: 0 }}>M</div>
+          <div>
+            <h1 style={{ fontSize: 20, fontWeight: 800, letterSpacing: 4, lineHeight: 1, margin: 0 }}>MANTIS</h1>
+            <p style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginTop: 3 }}>CONTROL DE CAJA & SOBRE</p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 20, background: isLive ? 'rgba(0,200,150,0.08)' : 'rgba(255,179,71,0.08)', border: `1px solid ${isLive ? 'rgba(0,200,150,0.15)' : 'rgba(255,179,71,0.15)'}`, fontSize: 10, fontWeight: 700, letterSpacing: 1.5, color: isLive ? '#00C896' : '#FFB347' }}>
+            <div style={{ width: 6, height: 6, borderRadius: '50%', background: isLive ? '#00C896' : '#FFB347' }} />
+            {isLive ? 'LIVE' : 'DEMO'}
+          </div>
+          <select value={mesActivo || ''} onChange={e => onMesChange(e.target.value)} style={{ padding: '8px 36px 8px 14px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none', appearance: 'none', WebkitAppearance: 'none', backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}>
+            {claves.map(k => <option key={k} value={k} style={{ background: 'var(--bg-surface)' }}>{meses[k].nombre}</option>)}
+          </select>
+          <button onClick={onThemeToggle} style={btnStyle} title="Cambiar tema">{theme === 'dark' ? '☀️' : '🌙'}</button>
+          {isLive && <button onClick={onRefresh} disabled={loading} style={btnStyle} title="Actualizar"><span style={{ display: 'inline-block', animation: loading ? 'mantis-spin 1s linear infinite' : 'none' }}>↻</span></button>}
+          <button onClick={onSettingsOpen} style={btnStyle} title="Configuración Google Sheets">⚙</button>
+        </div>
+      </header>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — App principal
+  // ═══════════════════════════════════════════════════════
+  function MantisApp() {
+    const { data, loading, error, isLive, lastRefresh, loadDemo, loadLive } = useMantisData();
+    const [mesActivo,     setMesActivo]     = React.useState(null);
+    const [settingsOpen,  setSettingsOpen]  = React.useState(false);
+    const [theme,         setTheme]         = React.useState(() => localStorage.getItem('mantis_theme') || 'dark');
+
+    const claves = data ? Object.keys(data.meses).sort() : [];
+    const meses  = data ? data.meses : {};
+
+    React.useEffect(() => {
+      if (claves.length > 0 && (!mesActivo || !meses[mesActivo])) setMesActivo(claves[claves.length - 1]);
+    }, [data]);
+
+    React.useEffect(() => {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('mantis_theme', theme);
+    }, [theme]);
+
+    const mesData = mesActivo && meses[mesActivo] ? meses[mesActivo] : null;
+
+    const handleRefresh = React.useCallback(async () => {
+      const key   = localStorage.getItem('mantis_api_key');
+      const ssId  = localStorage.getItem('mantis_ss_id')  || MANTIS_CONFIG.defaultSpreadsheetId;
+      const sheet = localStorage.getItem('mantis_sheet')  || MANTIS_CONFIG.defaultSheetName;
+      if (key) await loadLive(key, ssId, sheet);
+    }, [loadLive]);
+
+    const handleSettingsClose = React.useCallback((action) => {
+      setSettingsOpen(false);
+      if (action === 'refresh') handleRefresh();
+      else if (action === 'demo') loadDemo();
+    }, [handleRefresh, loadDemo]);
+
+    if (!data) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
+          <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, #FF6B00, #FF8F3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 24, color: '#000', animation: 'mantis-pulse 1.8s ease-in-out infinite' }}>M</div>
+          <div style={{ color: '#8A8A8A', letterSpacing: 3, fontSize: 11, fontWeight: 600 }}>{loading ? 'CONECTANDO…' : 'MANTIS'}</div>
+        </div>
+      );
+    }
+
+    return (
+      <div style={{ maxWidth: 1220, margin: '0 auto', padding: '0 24px 60px' }}>
+
+        <MantisHeader
+          mesActivo={mesActivo} meses={meses} claves={claves}
+          onMesChange={setMesActivo} isLive={isLive}
+          lastRefresh={lastRefresh} onRefresh={handleRefresh}
+          onSettingsOpen={() => setSettingsOpen(true)} loading={loading}
+          theme={theme} onThemeToggle={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}
+        />
+
+        {error && (
+          <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 20, background: 'rgba(255,59,59,0.08)', border: '1px solid rgba(255,59,59,0.15)', color: '#FF3B3B', fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span>⚠</span> {error}
+            <button onClick={loadDemo} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#FF3B3B', textDecoration: 'underline', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>Usar demo</button>
+          </div>
+        )}
+
+        {/* KPIs del mes activo */}
+        <section style={{ marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+            <div style={{ width: 3, height: 18, background: 'var(--orange)', borderRadius: 2 }} />
+            <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: 'var(--orange)' }}>KPI DEL MES</span>
+            {mesData && <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>· {mesData.nombre}</span>}
+          </div>
+          <KPISection mes={mesData} />
+        </section>
+
+        {/* Separador */}
+        <div style={{ height: 1, background: 'var(--border-subtle)', marginBottom: 28 }} />
+
+        {/* BLOQUE ACUMULADO GLOBAL */}
+        <section style={{ marginBottom: 28 }}>
+          <AcumuladoSection acumulado={data.acumulado} />
+        </section>
+
+        <div style={{ height: 1, background: 'var(--border-subtle)', marginBottom: 28 }} />
+
+        {/* Efectivo / Sobre del mes */}
+        <section style={{ display: 'flex', gap: 16, marginBottom: 20, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <EfectivoPanel mes={mesData} />
+          <SobrePanel mes={mesData} />
+        </section>
+
+        {/* Resumen mes */}
+        <section style={{ marginBottom: 20 }}>
+          <MonthlySummary mes={mesData} />
+        </section>
+
+        {/* Histórico */}
+        <section style={{ marginBottom: 20 }}>
+          <HistoricalTable meses={meses} claves={claves} mesActivo={mesActivo} onMesChange={setMesActivo} />
+        </section>
+
+        {/* Detalle diario */}
+        <section style={{ marginBottom: 20 }}>
+          <DailyDetail dias={data.dias} meses={meses} claves={claves} />
+        </section>
+
+        <footer style={{ textAlign: 'center', padding: '28px 0 0', borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: 9, letterSpacing: 2.5 }}>
+          MANTIS · {new Date().toLocaleDateString('es-ES').toUpperCase()}
+          {lastRefresh && <span> · ACTUALIZADO {lastRefresh.toLocaleTimeString('es-ES').toUpperCase()}</span>}
+          {isLive ? <span style={{ color: '#00C896' }}> · LIVE</span> : <span style={{ color: '#FFB347' }}> · DEMO</span>}
+        </footer>
+
+        <SettingsModal open={settingsOpen} onClose={handleSettingsClose} />
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<MantisApp />);
+  </script>
+</body>
+</html>
