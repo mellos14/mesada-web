@@ -108,6 +108,7 @@
   const MANTIS_CONFIG = {
     defaultSpreadsheetId: '1gt9lHgBIdPWiiqf0oFKIq3a_M9mKN5RF7ZJnOWeJm-w',
     defaultSheetName: 'HOJA_DATOS',
+    defaultApiKey: 'AIzaSyCXQPw-85GF9XMHatXvynBbkYHbxLAffqw',
   };
 
   // ═══════════════════════════════════════════════════════
@@ -307,7 +308,7 @@
     }, []);
 
     React.useEffect(() => {
-      const saved  = localStorage.getItem('mantis_api_key');
+      const saved  = localStorage.getItem('mantis_api_key') || MANTIS_CONFIG.defaultApiKey;
       const ssId   = localStorage.getItem('mantis_ss_id')  || MANTIS_CONFIG.defaultSpreadsheetId;
       const sheet  = localStorage.getItem('mantis_sheet')  || MANTIS_CONFIG.defaultSheetName;
       if (saved) loadLive(saved, ssId, sheet);
