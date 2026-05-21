@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAD-RADIO â€” Control de Caja & Sobre</title>
+  <title>MAD-RADIO — Control de Caja & Sobre</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Source+Code+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -63,35 +63,35 @@
       background: radial-gradient(circle, rgba(79,195,247,0.03), transparent 70%);
     }
     #root { position: relative; z-index: 1; }
-    .MAD-RADIO-glass {
+    .madradio-glass {
       background: var(--bg-card);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
     }
-    .MAD-RADIO-row { transition: background 0.15s ease; }
-    .MAD-RADIO-row:hover { background: var(--bg-card-hover) !important; }
-    @keyframes MAD-RADIO-fadeIn {
+    .madradio-row { transition: background 0.15s ease; }
+    .madradio-row:hover { background: var(--bg-card-hover) !important; }
+    @keyframes madradio-fadeIn {
       from { opacity: 0; transform: translateY(14px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .MAD-RADIO-fade {
-      animation: MAD-RADIO-fadeIn 0.55s ease-out forwards;
+    .madradio-fade {
+      animation: madradio-fadeIn 0.55s ease-out forwards;
       opacity: 0;
     }
-    @keyframes MAD-RADIO-pulse {
+    @keyframes madradio-pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50%       { transform: scale(1.06); opacity: 0.7; }
     }
-    @keyframes MAD-RADIO-spin {
+    @keyframes madradio-spin {
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
     }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(204,0,0,0.25); border-radius: 3px; }
-    @media (max-width: 640px) { .MAD-RADIO-glass { border-radius: 12px; } }
+    @media (max-width: 640px) { .madradio-glass { border-radius: 12px; } }
   </style>
 
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
@@ -102,28 +102,28 @@
   <div id="root"></div>
 
   <script type="text/babel">
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” ConfiguraciÃ³n
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  const MAD-RADIO_CONFIG = {
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Configuración
+  // ═══════════════════════════════════════════════════════
+  const MADRADIO_CONFIG = {
     defaultSpreadsheetId: '1l1twMEZlf4wob7UWlx6657YHW5QFbGkch9fCFWNT7ZI',
     defaultSheetName: 'HOJA_DATOS',
     defaultApiKey: 'AIzaSyCXQPw-85GF9XMHatXvynBbkYHbxLAffqw',
   };
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Helpers de formato
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Helpers de formato
+  // ═══════════════════════════════════════════════════════
   function eurFormat(n) {
     return Number(n).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
   }
   function pctFormat(a, b) {
-    return b > 0 ? (a / b * 100).toFixed(1) + '%' : 'â€”';
+    return b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Procesado de datos
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Procesado de datos
+  // ═══════════════════════════════════════════════════════
   function processSheetData(rows) {
     const headers = rows[0];
     const idx = {
@@ -156,7 +156,7 @@
       const parseNum = v => {
         if (v === '' || v === null || v === undefined) return 0;
         if (typeof v === 'number') return v;
-        return parseFloat(String(v).replace(/[â‚¬$\s]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
+        return parseFloat(String(v).replace(/[€$\s]/g, '').replace(/\./g, '').replace(',', '.')) || 0;
       };
       const venta    = parseNum(fila[idx.venta]);
       const fondo    = parseNum(fila[idx.fondo]);
@@ -228,7 +228,7 @@
     return { dias, meses, acumulado };
   }
 
-  async function fetchMAD-RADIOData(apiKey, spreadsheetId, sheetName) {
+  async function fetchMantisData(apiKey, spreadsheetId, sheetName) {
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(sheetName)}?key=${apiKey}`;
     const res = await fetch(url);
     if (!res.ok) {
@@ -284,7 +284,7 @@
     return { dias, meses, acumulado };
   }
 
-  function useMAD-RADIOData() {
+  function useMantisData() {
     const [data, setData]               = React.useState(null);
     const [loading, setLoading]         = React.useState(false);
     const [error, setError]             = React.useState(null);
@@ -301,7 +301,7 @@
       setLoading(true);
       setError(null);
       try {
-        const result = await fetchMAD-RADIOData(apiKey, spreadsheetId, sheetName);
+        const result = await fetchMantisData(apiKey, spreadsheetId, sheetName);
         setData(result);
         setIsLive(true);
         setLastRefresh(new Date());
@@ -313,9 +313,9 @@
     }, []);
 
     React.useEffect(() => {
-      const saved  = localStorage.getItem('MAD-RADIO_api_key') || MAD-RADIO_CONFIG.defaultApiKey;
-      const ssId   = localStorage.getItem('MAD-RADIO_ss_id')  || MAD-RADIO_CONFIG.defaultSpreadsheetId;
-      const sheet  = localStorage.getItem('MAD-RADIO_sheet')  || MAD-RADIO_CONFIG.defaultSheetName;
+      const saved  = localStorage.getItem('mantis_api_key') || MADRADIO_CONFIG.defaultApiKey;
+      const ssId   = localStorage.getItem('mantis_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
+      const sheet  = localStorage.getItem('mantis_sheet')  || MADRADIO_CONFIG.defaultSheetName;
       if (saved) loadLive(saved, ssId, sheet);
       else loadDemo();
     }, []);
@@ -323,9 +323,9 @@
     return { data, loading, error, isLive, lastRefresh, loadDemo, loadLive };
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Componentes UI
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Componentes UI
+  // ═══════════════════════════════════════════════════════
 
   function AnimatedNum({ value, format = 'eur', color }) {
     const [display, setDisplay] = React.useState(value);
@@ -349,7 +349,7 @@
 
   function KPICard({ label, value, color, format, delay = 0, subtitle }) {
     return (
-      <div className="MAD-RADIO-fade" style={{
+      <div className="madradio-fade" style={{
         animationDelay: `${delay}ms`,
         background: `linear-gradient(145deg, ${color}12, ${color}05)`,
         border: `1px solid ${color}1A`,
@@ -381,17 +381,17 @@
     );
   }
 
-  // â”€â”€ BLOQUE ACUMULADO GLOBAL
+  // ── BLOQUE ACUMULADO GLOBAL
   function AcumuladoSection({ acumulado }) {
     if (!acumulado) return null;
     const pctEf = acumulado.venta > 0 ? (acumulado.efectivo / acumulado.venta * 100) : 0;
     return (
-      <div className="MAD-RADIO-fade" style={{ animationDelay: '100ms' }}>
+      <div className="madradio-fade" style={{ animationDelay: '100ms' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
           <div style={{ width: 3, height: 18, background: '#4FC3F7', borderRadius: 2 }} />
           <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: '#4FC3F7' }}>ACUMULADO GLOBAL</span>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>Â· {acumulado.meses} meses Â· {acumulado.dias} dÃ­as totales</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>· {acumulado.meses} meses · {acumulado.dias} días totales</span>
         </div>
 
         {/* KPI cards acumulado */}
@@ -404,7 +404,7 @@
         </div>
 
         {/* Desglose compacto */}
-        <div className="MAD-RADIO-glass" style={{ overflow: 'hidden' }}>
+        <div className="madradio-glass" style={{ overflow: 'hidden' }}>
           <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8, background: 'linear-gradient(135deg, rgba(79,195,247,0.06), transparent)' }}>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, color: '#4FC3F7' }}>DESGLOSE ACUMULADO</span>
           </div>
@@ -421,7 +421,7 @@
               { label: 'Pagos Sobre Acumulados',          value: eurFormat(acumulado.pagos),          color: '#FF3B3B' },
               { label: 'Saldo Sobre Acumulado',           value: eurFormat(acumulado.netoSobre),      color: acumulado.netoSobre >= 0 ? '#00C896' : '#FF3B3B' },
             ].map((row, i) => (
-              <div key={i} className="MAD-RADIO-row" style={{
+              <div key={i} className="madradio-row" style={{
                 padding: '13px 24px',
                 borderBottom: '1px solid var(--border-subtle)',
                 borderRight: '1px solid var(--border-subtle)',
@@ -454,7 +454,7 @@
 
   function FinancePanel({ title, icon, subtitle, accent, rows, totalLabel, totalValue, totalColor, delay = 0 }) {
     return (
-      <div className="MAD-RADIO-glass MAD-RADIO-fade" style={{ flex: '1 1 340px', minWidth: 300, overflow: 'hidden', animationDelay: `${delay}ms` }}>
+      <div className="madradio-glass madradio-fade" style={{ flex: '1 1 340px', minWidth: 300, overflow: 'hidden', animationDelay: `${delay}ms` }}>
         <div style={{ padding: '18px 24px', background: `linear-gradient(135deg, ${accent}14, transparent)`, borderBottom: `1px solid ${accent}20`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: `${accent}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>{icon}</div>
           <div>
@@ -464,7 +464,7 @@
         </div>
         <div style={{ padding: '4px 0' }}>
           {rows.map((row, i) => (
-            <div key={i} className="MAD-RADIO-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 24px', borderBottom: i < rows.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
+            <div key={i} className="madradio-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '11px 24px', borderBottom: i < rows.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
               <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 500 }}>{row.label}</span>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 600, color: row.color }}>{row.value}</span>
             </div>
@@ -483,7 +483,7 @@
     const ventaReal = mes.venta + mes.invit;
     return (
       <FinancePanel
-        title="BOLSILLO EFECTIVO" icon="ðŸ’°" subtitle={mes.nombre} accent="#CC0000" delay={200}
+        title="BOLSILLO EFECTIVO" icon="💰" subtitle={mes.nombre} accent="#CC0000" delay={200}
         rows={[
           { label: 'Venta Real Total (TPV + Invit.)', value: eurFormat(ventaReal),        color: '#FFB347' },
           { label: 'Venta Total Square',              value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
@@ -503,7 +503,7 @@
     if (!mes) return null;
     return (
       <FinancePanel
-        title="SOBRE" icon="âœ‰ï¸" subtitle={mes.nombre} accent="#4FC3F7" delay={300}
+        title="SOBRE" icon="✉️" subtitle={mes.nombre} accent="#4FC3F7" delay={300}
         rows={[
           { label: 'Invitaciones', value: eurFormat(mes.invit), color: '#00C896' },
           { label: 'Pagos Sobre',  value: eurFormat(mes.pagos), color: '#FF3B3B' },
@@ -521,17 +521,17 @@
     const ventaReal   = mes.venta + mes.invit;
     const cells = [
       { label: 'Venta Total Square',    value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
-      { label: 'Ticket Medio / DÃ­a',    value: eurFormat(ticketMedio),      color: '#4FC3F7' },
+      { label: 'Ticket Medio / Día',    value: eurFormat(ticketMedio),      color: '#4FC3F7' },
       { label: 'Venta Real (+ Invit.)', value: eurFormat(ventaReal),        color: '#FFB347' },
-      { label: 'DÃ­as Registrados',      value: mes.dias + ' dÃ­as',          color: 'var(--text-primary)' },
+      { label: 'Días Registrados',      value: mes.dias + ' días',          color: 'var(--text-primary)' },
       { label: 'Neto Efectivo',         value: eurFormat(mes.netoEfectivoAcumulado ?? mes.netoEfectivo), color: (mes.netoEfectivoAcumulado ?? mes.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B' },
       { label: 'Saldo Sobre',           value: eurFormat(mes.saldoSobreAcumulado ?? mes.netoSobre),    color: (mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' },
     ];
     return (
-      <div className="MAD-RADIO-glass MAD-RADIO-fade" style={{ overflow: 'hidden', animationDelay: '350ms' }}>
+      <div className="madradio-glass madradio-fade" style={{ overflow: 'hidden', animationDelay: '350ms' }}>
         <div style={{ padding: '14px 24px', background: 'linear-gradient(135deg, rgba(255,179,71,0.10), transparent)', borderBottom: '1px solid rgba(255,179,71,0.12)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: '#FFB347' }}>RESUMEN {mes.nombre}</span>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Â· {mes.dias} dÃ­as</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>· {mes.dias} días</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
           {cells.map((c, i) => (
@@ -552,9 +552,9 @@
     );
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Tablas
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Tablas
+  // ═══════════════════════════════════════════════════════
   const tdBase = { padding: '10px 12px', fontSize: 11, fontFamily: 'var(--font-mono)', textAlign: 'right', whiteSpace: 'nowrap' };
 
   function HistoricalTable({ meses, claves, mesActivo, onMesChange }) {
@@ -562,13 +562,13 @@
       { label: 'Mes', align: 'left' }, { label: 'Venta Total' }, { label: 'Venta Efectivo' },
       { label: '% Efect.' }, { label: 'Propinas' }, { label: 'Salidas' },
       { label: 'Neto Efectivo' }, { label: 'Invitaciones' }, { label: 'Pagos Sobre' },
-      { label: 'Saldo Sobre' }, { label: 'DÃ­as' },
+      { label: 'Saldo Sobre' }, { label: 'Días' },
     ];
     return (
-      <div className="MAD-RADIO-glass MAD-RADIO-fade" style={{ overflow: 'hidden', animationDelay: '450ms' }}>
+      <div className="madradio-glass madradio-fade" style={{ overflow: 'hidden', animationDelay: '450ms' }}>
         <div style={{ padding: '14px 24px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: 'var(--orange)' }}>RESUMEN POR MES</span>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Â· HistÃ³rico Completo</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>· Histórico Completo</span>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 960 }}>
@@ -584,8 +584,8 @@
                 const m = meses[clave];
                 const active = clave === mesActivo;
                 return (
-                  <tr key={clave} onClick={() => onMesChange(clave)} className="MAD-RADIO-row" style={{ cursor: 'pointer', background: active ? 'rgba(204,0,0,0.07)' : 'transparent', borderLeft: active ? '3px solid var(--orange)' : '3px solid transparent' }}>
-                    <td style={{ ...tdBase, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: active ? 700 : 500, color: active ? '#FFB347' : 'var(--text-primary)' }}>{active && 'â–¸ '}{m.nombre}</td>
+                  <tr key={clave} onClick={() => onMesChange(clave)} className="madradio-row" style={{ cursor: 'pointer', background: active ? 'rgba(204,0,0,0.07)' : 'transparent', borderLeft: active ? '3px solid var(--orange)' : '3px solid transparent' }}>
+                    <td style={{ ...tdBase, textAlign: 'left', fontFamily: 'var(--font-display)', fontWeight: active ? 700 : 500, color: active ? '#FFB347' : 'var(--text-primary)' }}>{active && '▸ '}{m.nombre}</td>
                     <td style={{ ...tdBase, color: 'var(--text-primary)' }}>{eurFormat(m.venta)}</td>
                     <td style={{ ...tdBase, color: 'var(--text-primary)' }}>{eurFormat(m.efectivo)}</td>
                     <td style={{ ...tdBase, color: '#4FC3F7' }}>{pctFormat(m.efectivo, m.venta)}</td>
@@ -615,7 +615,7 @@
     const dailyHeaders = ['Fecha', 'Venta Total', 'Venta Efect.', '% Efect.', 'Propinas', 'Salidas', 'Neto Efectivo', 'Invitaciones', 'Pagos Sobre', 'Saldo Sobre', 'Obs.'];
 
     return (
-      <div className="MAD-RADIO-fade" style={{ animationDelay: '550ms' }}>
+      <div className="madradio-fade" style={{ animationDelay: '550ms' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
           <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2, color: 'var(--orange)' }}>DETALLE DIARIO</span>
         </div>
@@ -625,12 +625,12 @@
           const isOpen = !!expanded[clave];
           const total = (m.netoEfectivoAcumulado ?? m.netoEfectivo) + (m.saldoSobreAcumulado ?? m.netoSobre);
           return (
-            <div key={clave} className="MAD-RADIO-glass" style={{ marginBottom: 10, overflow: 'hidden' }}>
+            <div key={clave} className="madradio-glass" style={{ marginBottom: 10, overflow: 'hidden' }}>
               <div onClick={() => toggle(clave)} style={{ padding: '14px 24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: isOpen ? 'rgba(204,0,0,0.05)' : 'transparent', transition: 'background 0.2s', borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ display: 'inline-block', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.25s', fontSize: 11, color: 'var(--orange)' }}>â–¶</span>
+                  <span style={{ display: 'inline-block', transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.25s', fontSize: 11, color: 'var(--orange)' }}>▶</span>
                   <span style={{ fontWeight: 700, fontSize: 13, letterSpacing: 1 }}>{m.nombre}</span>
-                  <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-card)', color: 'var(--text-muted)' }}>{m.dias} dÃ­as</span>
+                  <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-card)', color: 'var(--text-muted)' }}>{m.dias} días</span>
                 </div>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: total >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(total)}</span>
               </div>
@@ -646,7 +646,7 @@
                     </thead>
                     <tbody>
                       {diasMes.map((d, idx) => (
-                        <tr key={idx} className="MAD-RADIO-row">
+                        <tr key={idx} className="madradio-row">
                           <td style={{ ...tdBase, textAlign: 'left', color: 'var(--text-secondary)', fontFamily: 'var(--font-display)' }}>{d.fecha.toLocaleDateString('es-ES')}</td>
                           <td style={tdBase}>{eurFormat(d.venta)}</td>
                           <td style={tdBase}>{eurFormat(d.efectivo)}</td>
@@ -684,13 +684,13 @@
     );
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Modal de ConfiguraciÃ³n Google Sheets
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Modal de Configuración Google Sheets
+  // ═══════════════════════════════════════════════════════
   function SettingsModal({ open, onClose }) {
-    const [apiKey,    setApiKey]    = React.useState(localStorage.getItem('MAD-RADIO_api_key') || '');
-    const [ssId,      setSsId]      = React.useState(localStorage.getItem('MAD-RADIO_ss_id')   || MAD-RADIO_CONFIG.defaultSpreadsheetId);
-    const [sheetName, setSheetName] = React.useState(localStorage.getItem('MAD-RADIO_sheet')   || MAD-RADIO_CONFIG.defaultSheetName);
+    const [apiKey,    setApiKey]    = React.useState(localStorage.getItem('mantis_api_key') || '');
+    const [ssId,      setSsId]      = React.useState(localStorage.getItem('mantis_ss_id')   || MADRADIO_CONFIG.defaultSpreadsheetId);
+    const [sheetName, setSheetName] = React.useState(localStorage.getItem('mantis_sheet')   || MADRADIO_CONFIG.defaultSheetName);
     const [testing,   setTesting]   = React.useState(false);
     const [testResult, setTestResult] = React.useState(null);
     if (!open) return null;
@@ -700,8 +700,8 @@
     const handleTest = async () => {
       setTesting(true); setTestResult(null);
       try {
-        await fetchMAD-RADIOData(apiKey, ssId, sheetName);
-        setTestResult({ ok: true, msg: 'ConexiÃ³n exitosa â€” datos recibidos âœ“' });
+        await fetchMantisData(apiKey, ssId, sheetName);
+        setTestResult({ ok: true, msg: 'Conexión exitosa — datos recibidos ✓' });
       } catch (err) {
         setTestResult({ ok: false, msg: err.message });
       }
@@ -710,22 +710,22 @@
 
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(10px)' }} onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-        <div className="MAD-RADIO-glass" style={{ width: 520, maxWidth: '92vw', padding: 32 }}>
+        <div className="madradio-glass" style={{ width: 520, maxWidth: '92vw', padding: 32 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
             <div>
-              <h2 style={{ fontSize: 15, fontWeight: 700, letterSpacing: 1 }}>ConexiÃ³n Google Sheets</h2>
+              <h2 style={{ fontSize: 15, fontWeight: 700, letterSpacing: 1 }}>Conexión Google Sheets</h2>
               <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4, letterSpacing: 1 }}>La hoja debe estar en modo "cualquiera puede ver"</p>
             </div>
-            <button onClick={() => onClose()} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 22, cursor: 'pointer', lineHeight: 1 }}>Ã—</button>
+            <button onClick={() => onClose()} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 22, cursor: 'pointer', lineHeight: 1 }}>×</button>
           </div>
 
           {/* Instrucciones */}
           <div style={{ padding: '12px 16px', borderRadius: 10, background: 'rgba(79,195,247,0.05)', border: '1px solid rgba(79,195,247,0.1)', marginBottom: 20, fontSize: 10, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
-            <strong style={{ color: '#4FC3F7' }}>CÃ³mo obtener la API Key:</strong><br/>
-            1. Google Cloud Console â†’ Nuevo proyecto<br/>
-            2. APIs & Services â†’ Enable APIs â†’ Google Sheets API<br/>
-            3. Credentials â†’ Create credentials â†’ API Key<br/>
-            4. RestricciÃ³n HTTP referrer: tu dominio (ej. <code style={{ color: '#FFB347' }}>MAD-RADIO.tudominio.com</code>)
+            <strong style={{ color: '#4FC3F7' }}>Cómo obtener la API Key:</strong><br/>
+            1. Google Cloud Console → Nuevo proyecto<br/>
+            2. APIs & Services → Enable APIs → Google Sheets API<br/>
+            3. Credentials → Create credentials → API Key<br/>
+            4. Restricción HTTP referrer: tu dominio (ej. <code style={{ color: '#FFB347' }}>mantis.tudominio.com</code>)
           </div>
 
           <div style={{ marginBottom: 16 }}>
@@ -750,32 +750,32 @@
 
           <div style={{ display: 'flex', gap: 12 }}>
             <button onClick={handleTest} disabled={testing || !apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
-              {testing ? 'Probandoâ€¦' : 'Probar ConexiÃ³n'}
+              {testing ? 'Probando…' : 'Probar Conexión'}
             </button>
-            <button onClick={() => { localStorage.setItem('MAD-RADIO_api_key', apiKey); localStorage.setItem('MAD-RADIO_ss_id', ssId); localStorage.setItem('MAD-RADIO_sheet', sheetName); onClose('refresh'); }} disabled={!apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: '#CC0000', border: 'none', color: '#000', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
+            <button onClick={() => { localStorage.setItem('mantis_api_key', apiKey); localStorage.setItem('mantis_ss_id', ssId); localStorage.setItem('mantis_sheet', sheetName); onClose('refresh'); }} disabled={!apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: '#CC0000', border: 'none', color: '#000', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
               Guardar y Conectar
             </button>
           </div>
-          <button onClick={() => { localStorage.removeItem('MAD-RADIO_api_key'); localStorage.removeItem('MAD-RADIO_ss_id'); localStorage.removeItem('MAD-RADIO_sheet'); onClose('demo'); }} style={{ width: '100%', marginTop: 14, padding: '8px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>
-            Desconectar â€” usar datos de demostraciÃ³n
+          <button onClick={() => { localStorage.removeItem('mantis_api_key'); localStorage.removeItem('mantis_ss_id'); localStorage.removeItem('mantis_sheet'); onClose('demo'); }} style={{ width: '100%', marginTop: 14, padding: '8px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>
+            Desconectar — usar datos de demostración
           </button>
         </div>
       </div>
     );
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” Header
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  function MAD-RADIOHeader({ mesActivo, meses, claves, onMesChange, isLive, lastRefresh, onRefresh, onSettingsOpen, loading, theme, onThemeToggle }) {
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — Header
+  // ═══════════════════════════════════════════════════════
+  function MantisHeader({ mesActivo, meses, claves, onMesChange, isLive, lastRefresh, onRefresh, onSettingsOpen, loading, theme, onThemeToggle }) {
     const btnStyle = { padding: '8px 12px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 15, lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'border-color 0.2s' };
     return (
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 0 20px', marginBottom: 24, borderBottom: '1px solid var(--border-subtle)', flexWrap: 'wrap', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, #CC0000, #FF8F3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 20, color: '#000', flexShrink: 0 }}>M</div>
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 800, letterSpacing: 4, lineHeight: 1, margin: 0 }}>MAD-RADIO</h1>
-            <p style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginTop: 3 }}>MAD-RADIO DASHBOARD</p>
+            <h1 style={{ fontSize: 20, fontWeight: 800, letterSpacing: 4, lineHeight: 1, margin: 0 }}>MANTIS</h1>
+            <p style={{ fontSize: 9, color: 'var(--text-muted)', letterSpacing: 3, marginTop: 3 }}>CONTROL DE CAJA & SOBRE</p>
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -786,22 +786,22 @@
           <select value={mesActivo || ''} onChange={e => onMesChange(e.target.value)} style={{ padding: '8px 36px 8px 14px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 600, cursor: 'pointer', outline: 'none', appearance: 'none', WebkitAppearance: 'none', backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}>
             {claves.map(k => <option key={k} value={k} style={{ background: 'var(--bg-surface)' }}>{meses[k].nombre}</option>)}
           </select>
-          <button onClick={onThemeToggle} style={btnStyle} title="Cambiar tema">{theme === 'dark' ? 'â˜€ï¸' : 'ðŸŒ™'}</button>
-          {isLive && <button onClick={onRefresh} disabled={loading} style={btnStyle} title="Actualizar"><span style={{ display: 'inline-block', animation: loading ? 'MAD-RADIO-spin 1s linear infinite' : 'none' }}>â†»</span></button>}
-          <button onClick={onSettingsOpen} style={btnStyle} title="ConfiguraciÃ³n Google Sheets">âš™</button>
+          <button onClick={onThemeToggle} style={btnStyle} title="Cambiar tema">{theme === 'dark' ? '☀️' : '🌙'}</button>
+          {isLive && <button onClick={onRefresh} disabled={loading} style={btnStyle} title="Actualizar"><span style={{ display: 'inline-block', animation: loading ? 'madradio-spin 1s linear infinite' : 'none' }}>↻</span></button>}
+          <button onClick={onSettingsOpen} style={btnStyle} title="Configuración Google Sheets">⚙</button>
         </div>
       </header>
     );
   }
 
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  // MAD-RADIO â€” App principal
-  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-  function MAD-RADIOApp() {
-    const { data, loading, error, isLive, lastRefresh, loadDemo, loadLive } = useMAD-RADIOData();
+  // ═══════════════════════════════════════════════════════
+  // MANTIS — App principal
+  // ═══════════════════════════════════════════════════════
+  function MantisApp() {
+    const { data, loading, error, isLive, lastRefresh, loadDemo, loadLive } = useMantisData();
     const [mesActivo,     setMesActivo]     = React.useState(null);
     const [settingsOpen,  setSettingsOpen]  = React.useState(false);
-    const [theme,         setTheme]         = React.useState(() => localStorage.getItem('MAD-RADIO_theme') || 'dark');
+    const [theme,         setTheme]         = React.useState(() => localStorage.getItem('mantis_theme') || 'dark');
 
     const claves = data ? Object.keys(data.meses).sort() : [];
     const meses  = data ? data.meses : {};
@@ -812,15 +812,15 @@
 
     React.useEffect(() => {
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('MAD-RADIO_theme', theme);
+      localStorage.setItem('mantis_theme', theme);
     }, [theme]);
 
     const mesData = mesActivo && meses[mesActivo] ? meses[mesActivo] : null;
 
     const handleRefresh = React.useCallback(async () => {
-      const key   = localStorage.getItem('MAD-RADIO_api_key');
-      const ssId  = localStorage.getItem('MAD-RADIO_ss_id')  || MAD-RADIO_CONFIG.defaultSpreadsheetId;
-      const sheet = localStorage.getItem('MAD-RADIO_sheet')  || MAD-RADIO_CONFIG.defaultSheetName;
+      const key   = localStorage.getItem('mantis_api_key');
+      const ssId  = localStorage.getItem('mantis_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
+      const sheet = localStorage.getItem('mantis_sheet')  || MADRADIO_CONFIG.defaultSheetName;
       if (key) await loadLive(key, ssId, sheet);
     }, [loadLive]);
 
@@ -833,8 +833,8 @@
     if (!data) {
       return (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', flexDirection: 'column', gap: 16 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, #CC0000, #FF8F3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 24, color: '#000', animation: 'MAD-RADIO-pulse 1.8s ease-in-out infinite' }}>M</div>
-          <div style={{ color: '#8A8A8A', letterSpacing: 3, fontSize: 11, fontWeight: 600 }}>{loading ? 'CONECTANDOâ€¦' : 'MAD-RADIO'}</div>
+          <div style={{ width: 56, height: 56, borderRadius: 14, background: 'linear-gradient(135deg, #CC0000, #FF8F3A)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 24, color: '#000', animation: 'madradio-pulse 1.8s ease-in-out infinite' }}>M</div>
+          <div style={{ color: '#8A8A8A', letterSpacing: 3, fontSize: 11, fontWeight: 600 }}>{loading ? 'CONECTANDO…' : 'MANTIS'}</div>
         </div>
       );
     }
@@ -842,7 +842,7 @@
     return (
       <div style={{ maxWidth: 1220, margin: '0 auto', padding: '0 24px 60px' }}>
 
-        <MAD-RADIOHeader
+        <MantisHeader
           mesActivo={mesActivo} meses={meses} claves={claves}
           onMesChange={setMesActivo} isLive={isLive}
           lastRefresh={lastRefresh} onRefresh={handleRefresh}
@@ -852,7 +852,7 @@
 
         {error && (
           <div style={{ padding: '12px 20px', borderRadius: 12, marginBottom: 20, background: 'rgba(255,59,59,0.08)', border: '1px solid rgba(255,59,59,0.15)', color: '#FF3B3B', fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span>âš </span> {error}
+            <span>⚠</span> {error}
             <button onClick={loadDemo} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#FF3B3B', textDecoration: 'underline', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>Usar demo</button>
           </div>
         )}
@@ -862,7 +862,7 @@
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
             <div style={{ width: 3, height: 18, background: 'var(--orange)', borderRadius: 2 }} />
             <span style={{ fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: 'var(--orange)' }}>KPI DEL MES</span>
-            {mesData && <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>Â· {mesData.nombre}</span>}
+            {mesData && <span style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: 1 }}>· {mesData.nombre}</span>}
           </div>
           <KPISection mes={mesData} />
         </section>
@@ -888,7 +888,7 @@
           <MonthlySummary mes={mesData} />
         </section>
 
-        {/* HistÃ³rico */}
+        {/* Histórico */}
         <section style={{ marginBottom: 20 }}>
           <HistoricalTable meses={meses} claves={claves} mesActivo={mesActivo} onMesChange={setMesActivo} />
         </section>
@@ -899,9 +899,9 @@
         </section>
 
         <footer style={{ textAlign: 'center', padding: '28px 0 0', borderTop: '1px solid var(--border-subtle)', color: 'var(--text-muted)', fontSize: 9, letterSpacing: 2.5 }}>
-          MAD-RADIO Â· {new Date().toLocaleDateString('es-ES').toUpperCase()}
-          {lastRefresh && <span> Â· ACTUALIZADO {lastRefresh.toLocaleTimeString('es-ES').toUpperCase()}</span>}
-          {isLive ? <span style={{ color: '#00C896' }}> Â· LIVE</span> : <span style={{ color: '#FFB347' }}> Â· DEMO</span>}
+          MANTIS · {new Date().toLocaleDateString('es-ES').toUpperCase()}
+          {lastRefresh && <span> · ACTUALIZADO {lastRefresh.toLocaleTimeString('es-ES').toUpperCase()}</span>}
+          {isLive ? <span style={{ color: '#00C896' }}> · LIVE</span> : <span style={{ color: '#FFB347' }}> · DEMO</span>}
         </footer>
 
         <SettingsModal open={settingsOpen} onClose={handleSettingsClose} />
@@ -909,7 +909,7 @@
     );
   }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(<MAD-RADIOApp />);
+  ReactDOM.createRoot(document.getElementById('root')).render(<MantisApp />);
   </script>
 </body>
 </html>
