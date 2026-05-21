@@ -512,7 +512,7 @@
   function MonthlySummary({ mes }) {
     if (!mes) return null;
     const ticketMedio = mes.dias > 0 ? mes.venta / mes.dias : 0;
-    const netoTotal   = mes.netoEfectivo + mes.netoSobre;
+    const netoTotal   = mes.netoEfectivo + (mes.saldoSobreAcumulado ?? mes.netoSobre);
     const ventaReal   = mes.venta + mes.invit;
     const cells = [
       { label: 'Venta Total Square',    value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
@@ -618,7 +618,7 @@
           const m = meses[clave];
           const diasMes = dias.filter(d => d.clave === clave).sort((a, b) => a.fecha - b.fecha);
           const isOpen = !!expanded[clave];
-          const total = m.netoEfectivo + m.netoSobre;
+          const total = m.netoEfectivo + (m.saldoSobreAcumulado ?? m.netoSobre);
           return (
             <div key={clave} className="mantis-glass" style={{ marginBottom: 10, overflow: 'hidden' }}>
               <div onClick={() => toggle(clave)} style={{ padding: '14px 24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: isOpen ? 'rgba(255,107,0,0.05)' : 'transparent', transition: 'background 0.2s', borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none' }}>
