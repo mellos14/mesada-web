@@ -214,10 +214,15 @@
     // Saldo sobre acumulativo: cada mes arrastra el saldo del anterior
     const clavesMeses = Object.keys(meses).sort();
     let saldoArrastre = 0;
+    let efectivoArrastre = 0;
     clavesMeses.forEach(clave => {
       meses[clave].saldoSobreAnterior = saldoArrastre;
       meses[clave].saldoSobreAcumulado = saldoArrastre + meses[clave].netoSobre;
       saldoArrastre = meses[clave].saldoSobreAcumulado;
+
+      meses[clave].netoEfectivoAnterior = efectivoArrastre;
+      meses[clave].netoEfectivoAcumulado = efectivoArrastre + meses[clave].netoEfectivo;
+      efectivoArrastre = meses[clave].netoEfectivoAcumulado;
     });
 
     return { dias, meses, acumulado };
@@ -368,7 +373,7 @@
     return (
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
         <KPICard label="Venta Total"    value={mes.venta}         color="#FFFFFF"  format="eur" delay={0} />
-        <KPICard label="Neto Efectivo"  value={mes.netoEfectivo}  color={mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={60} />
+        <KPICard label="Neto Efectivo"  value={mes.netoEfectivoAcumulado ?? mes.netoEfectivo}  color={(mes.netoEfectivoAcumulado ?? mes.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={60} />
         <KPICard label="% Efectivo"     value={pctEf}             color="#4FC3F7"  format="pct" delay={120} />
         <KPICard label="Invitaciones"   value={mes.invit}         color="#FFB347"  format="eur" delay={180} />
         <KPICard label="Saldo Sobre"    value={mes.saldoSobreAcumulado ?? mes.netoSobre}     color={(mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B'} format="eur" delay={240} />
@@ -488,8 +493,8 @@
           { label: 'Propinas TPV',                    value: eurFormat(mes.propinas),     color: '#FF3B3B' },
           { label: 'Salidas Efectivo',                value: eurFormat(mes.salidas),      color: '#FF3B3B' },
         ]}
-        totalLabel="Efectivo Neto" totalValue={eurFormat(mes.netoEfectivo)}
-        totalColor={mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B'}
+        totalLabel="Efectivo Neto" totalValue={eurFormat(mes.netoEfectivoAcumulado ?? mes.netoEfectivo)}
+        totalColor={(mes.netoEfectivoAcumulado ?? mes.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B'}
       />
     );
   }
@@ -512,14 +517,14 @@
   function MonthlySummary({ mes }) {
     if (!mes) return null;
     const ticketMedio = mes.dias > 0 ? mes.venta / mes.dias : 0;
-    const netoTotal   = mes.netoEfectivo + (mes.saldoSobreAcumulado ?? mes.netoSobre);
+    const netoTotal   = (mes.netoEfectivoAcumulado ?? mes.netoEfectivo) + (mes.saldoSobreAcumulado ?? mes.netoSobre);
     const ventaReal   = mes.venta + mes.invit;
     const cells = [
       { label: 'Venta Total Square',    value: eurFormat(mes.venta),        color: 'var(--text-primary)' },
       { label: 'Ticket Medio / Día',    value: eurFormat(ticketMedio),      color: '#4FC3F7' },
       { label: 'Venta Real (+ Invit.)', value: eurFormat(ventaReal),        color: '#FFB347' },
       { label: 'Días Registrados',      value: mes.dias + ' días',          color: 'var(--text-primary)' },
-      { label: 'Neto Efectivo',         value: eurFormat(mes.netoEfectivo), color: mes.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' },
+      { label: 'Neto Efectivo',         value: eurFormat(mes.netoEfectivoAcumulado ?? mes.netoEfectivo), color: (mes.netoEfectivoAcumulado ?? mes.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B' },
       { label: 'Saldo Sobre',           value: eurFormat(mes.saldoSobreAcumulado ?? mes.netoSobre),    color: (mes.saldoSobreAcumulado ?? mes.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' },
     ];
     return (
@@ -586,7 +591,7 @@
                     <td style={{ ...tdBase, color: '#4FC3F7' }}>{pctFormat(m.efectivo, m.venta)}</td>
                     <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.propinas)}</td>
                     <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.salidas)}</td>
-                    <td style={{ ...tdBase, fontWeight: 600, color: m.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivo)}</td>
+                    <td style={{ ...tdBase, fontWeight: 600, color: (m.netoEfectivoAcumulado ?? m.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivoAcumulado ?? m.netoEfectivo)}</td>
                     <td style={{ ...tdBase, color: '#FFB347' }}>{eurFormat(m.invit)}</td>
                     <td style={{ ...tdBase, color: 'var(--text-secondary)' }}>{eurFormat(m.pagos)}</td>
                     <td style={{ ...tdBase, fontWeight: 600, color: (m.saldoSobreAcumulado ?? m.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.saldoSobreAcumulado ?? m.netoSobre)}</td>
@@ -618,7 +623,7 @@
           const m = meses[clave];
           const diasMes = dias.filter(d => d.clave === clave).sort((a, b) => a.fecha - b.fecha);
           const isOpen = !!expanded[clave];
-          const total = m.netoEfectivo + (m.saldoSobreAcumulado ?? m.netoSobre);
+          const total = (m.netoEfectivoAcumulado ?? m.netoEfectivo) + (m.saldoSobreAcumulado ?? m.netoSobre);
           return (
             <div key={clave} className="mantis-glass" style={{ marginBottom: 10, overflow: 'hidden' }}>
               <div onClick={() => toggle(clave)} style={{ padding: '14px 24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: isOpen ? 'rgba(255,107,0,0.05)' : 'transparent', transition: 'background 0.2s', borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none' }}>
@@ -662,7 +667,7 @@
                         <td style={{ ...tdBase, fontWeight: 700, color: '#4FC3F7' }}>{pctFormat(m.efectivo, m.venta)}</td>
                         <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.propinas)}</td>
                         <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.salidas)}</td>
-                        <td style={{ ...tdBase, fontWeight: 700, color: m.netoEfectivo >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivo)}</td>
+                        <td style={{ ...tdBase, fontWeight: 700, color: (m.netoEfectivoAcumulado ?? m.netoEfectivo) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.netoEfectivoAcumulado ?? m.netoEfectivo)}</td>
                         <td style={{ ...tdBase, fontWeight: 700, color: '#FFB347' }}>{eurFormat(m.invit)}</td>
                         <td style={{ ...tdBase, fontWeight: 700 }}>{eurFormat(m.pagos)}</td>
                         <td style={{ ...tdBase, fontWeight: 700, color: (m.saldoSobreAcumulado ?? m.netoSobre) >= 0 ? '#00C896' : '#FF3B3B' }}>{eurFormat(m.saldoSobreAcumulado ?? m.netoSobre)}</td>
