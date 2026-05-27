@@ -313,9 +313,9 @@
     }, []);
 
     React.useEffect(() => {
-      const saved  = localStorage.getItem('mantis_api_key') || MADRADIO_CONFIG.defaultApiKey;
-      const ssId   = localStorage.getItem('mantis_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
-      const sheet  = localStorage.getItem('mantis_sheet')  || MADRADIO_CONFIG.defaultSheetName;
+      const saved  = localStorage.getItem('madradio_api_key') || MADRADIO_CONFIG.defaultApiKey;
+      const ssId   = localStorage.getItem('madradio_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
+      const sheet  = localStorage.getItem('madradio_sheet')  || MADRADIO_CONFIG.defaultSheetName;
       if (saved) loadLive(saved, ssId, sheet);
       else loadDemo();
     }, []);
@@ -688,9 +688,9 @@
   // MAD-RADIO — Modal de Configuración Google Sheets
   // ═══════════════════════════════════════════════════════
   function SettingsModal({ open, onClose }) {
-    const [apiKey,    setApiKey]    = React.useState(localStorage.getItem('mantis_api_key') || '');
-    const [ssId,      setSsId]      = React.useState(localStorage.getItem('mantis_ss_id')   || MADRADIO_CONFIG.defaultSpreadsheetId);
-    const [sheetName, setSheetName] = React.useState(localStorage.getItem('mantis_sheet')   || MADRADIO_CONFIG.defaultSheetName);
+    const [apiKey,    setApiKey]    = React.useState(localStorage.getItem('madradio_api_key') || '');
+    const [ssId,      setSsId]      = React.useState(localStorage.getItem('madradio_ss_id')   || MADRADIO_CONFIG.defaultSpreadsheetId);
+    const [sheetName, setSheetName] = React.useState(localStorage.getItem('madradio_sheet')   || MADRADIO_CONFIG.defaultSheetName);
     const [testing,   setTesting]   = React.useState(false);
     const [testResult, setTestResult] = React.useState(null);
     if (!open) return null;
@@ -752,11 +752,11 @@
             <button onClick={handleTest} disabled={testing || !apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-primary)', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
               {testing ? 'Probando…' : 'Probar Conexión'}
             </button>
-            <button onClick={() => { localStorage.setItem('mantis_api_key', apiKey); localStorage.setItem('mantis_ss_id', ssId); localStorage.setItem('mantis_sheet', sheetName); onClose('refresh'); }} disabled={!apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: '#CC0000', border: 'none', color: '#000', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
+            <button onClick={() => { localStorage.setItem('madradio_api_key', apiKey); localStorage.setItem('madradio_ss_id', ssId); localStorage.setItem('madradio_sheet', sheetName); onClose('refresh'); }} disabled={!apiKey} style={{ flex: 1, padding: '11px 16px', borderRadius: 10, background: '#CC0000', border: 'none', color: '#000', cursor: !apiKey ? 'not-allowed' : 'pointer', fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-display)', opacity: !apiKey ? 0.4 : 1 }}>
               Guardar y Conectar
             </button>
           </div>
-          <button onClick={() => { localStorage.removeItem('mantis_api_key'); localStorage.removeItem('mantis_ss_id'); localStorage.removeItem('mantis_sheet'); onClose('demo'); }} style={{ width: '100%', marginTop: 14, padding: '8px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>
+          <button onClick={() => { localStorage.removeItem('madradio_api_key'); localStorage.removeItem('madradio_ss_id'); localStorage.removeItem('madradio_sheet'); onClose('demo'); }} style={{ width: '100%', marginTop: 14, padding: '8px', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, fontFamily: 'var(--font-display)' }}>
             Desconectar — usar datos de demostración
           </button>
         </div>
@@ -801,7 +801,7 @@
     const { data, loading, error, isLive, lastRefresh, loadDemo, loadLive } = useMantisData();
     const [mesActivo,     setMesActivo]     = React.useState(null);
     const [settingsOpen,  setSettingsOpen]  = React.useState(false);
-    const [theme,         setTheme]         = React.useState(() => localStorage.getItem('mantis_theme') || 'dark');
+    const [theme,         setTheme]         = React.useState(() => localStorage.getItem('madradio_theme') || 'dark');
 
     const claves = data ? Object.keys(data.meses).sort() : [];
     const meses  = data ? data.meses : {};
@@ -812,15 +812,15 @@
 
     React.useEffect(() => {
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('mantis_theme', theme);
+      localStorage.setItem('madradio_theme', theme);
     }, [theme]);
 
     const mesData = mesActivo && meses[mesActivo] ? meses[mesActivo] : null;
 
     const handleRefresh = React.useCallback(async () => {
-      const key   = localStorage.getItem('mantis_api_key');
-      const ssId  = localStorage.getItem('mantis_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
-      const sheet = localStorage.getItem('mantis_sheet')  || MADRADIO_CONFIG.defaultSheetName;
+      const key   = localStorage.getItem('madradio_api_key');
+      const ssId  = localStorage.getItem('madradio_ss_id')  || MADRADIO_CONFIG.defaultSpreadsheetId;
+      const sheet = localStorage.getItem('madradio_sheet')  || MADRADIO_CONFIG.defaultSheetName;
       if (key) await loadLive(key, ssId, sheet);
     }, [loadLive]);
 
